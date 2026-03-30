@@ -1,0 +1,44 @@
+# Environment
+.env
+.venv
+venv/
+node_modules/
+
+# Data and logs
+data/
+logs/
+*.log
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build outputs
+dist/
+build/
+coverage/
+*.egg-info/
+
+# Node outputs
+.next/
+.nuxt/
+target/
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+
+# Round metadata
+score.json
+
+# OS
+.DS_Store
+Thumbs.db

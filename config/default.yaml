@@ -1,0 +1,145 @@
+# 患者流转"领地保护"行为检测器 - 默认配置
+# 此文件定义所有可配置的阈值和参数
+
+# ========== 阈值配置 ==========
+thresholds:
+  # 会诊拒绝率阈值
+  # 超过此值的科室会被标记为异常高拒绝率
+  consultation_rejection_rate: 0.3  # 30%
+
+  # 留院时间异常检测 Z-score 阈值
+  # 超过此值的科室会被标记为留院时间异常
+  avg_los_outlier_zscore: 2.0
+
+  # 壁垒检测灵敏度 (0-1)
+  # 数值越高越容易检测出壁垒 (阈值越低)
+  # 0.2 = balance_ratio < -0.2 视为 dominant_out
+  # 0.5 = balance_ratio < -0.5 视为 dominant_out
+  barrier_sensitivity: 0.5
+
+  # 转科延迟阈值（小时）
+  # 超过此时间视为延迟
+  transfer_delay_hours: 72
+
+  # 转入转出平衡比例阈值
+  # 低于此值（负数）视为只出不进
+  # 高于此值的2倍视为只进不出
+  transfer_balance_ratio: 0.2
+
+  # 会诊最小样本数
+  # 接收会诊数少于此值时不进行统计异常检测
+  consultation_min_samples: 5
+
+  # 留院时间异常检测方法: "iqr" 或 "zscore"
+  los_outlier_method: "iqr"
+
+  # IQR倍数阈值（用于LOS异常检测）
+  # 1.5 = 宽松检测, 2.0 = 严格检测
+  los_iqr_multiplier: 1.5
+
+  # Z-score阈值（用于LOS异常检测）
+  los_zscore_threshold: 2.0
+
+  # 循环转科最小循环长度
+  referral_loop_min_length: 3
+
+  # 循环转科最小循环次数
+  referral_loop_min_count: 2
+
+# ========== 权重配置 ==========
+# 计算"领地保护"综合指数时各维度的权重
+weights:
+  # 会诊拒绝率得分权重
+  rejection_score: 0.4
+
+  # 转科壁垒得分权重
+  barrier_score: 0.3
+
+  # 留院时间异常得分权重
+  los_score: 0.3
+
+# ========== LLM 配置 ==========
+llm:
+  # 提供商: "openai", "anthropic", "local"
+  provider: "openai"
+
+  # 模型名称
+  model: "gpt-4"
+
+  # 温度参数 (0-1)
+  # 较低 = 更确定性输出, 较高 = 更有创造性
+  temperature: 0.7
+
+  # 最大 token 数
+  max_tokens: 2000
+
+  # API 基础 URL（用于代理或本地模型）
+  # 设置为 null 使用默认 API
+  api_base: null
+
+# ========== 输出配置 ==========
+output:
+  # 输出格式: "json", "text", "html"
+  format: "json"
+
+  # 是否包含原始数据
+  include_raw_data: false
+
+  # 是否输出详细日志
+  verbose: true
+
+  # 报告中显示的最多记录数
+  max_display_items: 50
+
+  # 是否生成 ASCII 可视化图形
+  ascii_graph: true
+
+# ========== 数据配置 ==========
+data:
+  # 日期格式
+  date_format: "%Y-%m-%d %H:%M:%S"
+
+  # CSV/Excel 编码
+  encoding: "utf-8"
+
+  # 是否跳过数据验证
+  skip_validation: false
+
+  # 模拟数据生成参数
+  sample:
+    # 默认科室数
+    n_departments: 20
+    # 默认转科记录数
+    n_transfers: 500
+    # 默认会诊记录数
+    n_consultations: 200
+
+# ========== 规则引擎配置 ==========
+rules:
+  # 是否启用规则引擎
+  enabled: true
+
+  # 自定义规则文件路径（可选）
+  custom_rules_path: null
+
+  # 规则优先级
+  # 数值越高优先级越高
+  priority:
+    # 绝对违规规则（不考虑其他因素）
+    critical:
+      - "only_out"    # 完全只出不进
+      - "only_in"     # 完全只进不出
+
+    # 高优先级规则
+    high:
+      - "dominant_out"  # 转入远小于转出
+      - "high_rejection"  # 高拒绝率
+
+    # 中优先级规则
+    medium:
+      - "slow_response"  # 响应慢
+      - "dominant_in"  # 转入远大于转出
+
+    # 低优先级规则
+    low:
+      - "slow_rejection"  # 拒绝响应慢

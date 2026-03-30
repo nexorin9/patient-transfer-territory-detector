@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "patient-transfer-territory-detector"
+version = "1.0.0"
+description = "Patient Transfer Territory Detector - 科室间患者流转障碍分析工具"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "ISC"}
+authors = [
+    {name = "Hospital Analytics Team"}
+]
+keywords = ["hospital", "patient-transfer", "territory-detection", "medical-informatics"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Healthcare Industry",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
+    "networkx>=3.1",
+    "python-dotenv>=1.0.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+llm = [
+    "openai>=1.0.0",
+    "anthropic>=0.18.0",
+]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+]
+
+[project.scripts]
+patient-transfer-territory-analyzer = "src.python.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/hospital-analytics/patient-transfer-territory-detector"
+Repository = "https://github.com/hospital-analytics/patient-transfer-territory-detector"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src.python.*"]
+
+[tool.setuptools.package-dir]
+"" = "."
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
